@@ -1,0 +1,19 @@
+sequenceDiagram
+    actor Client
+    participant App as Application Server
+    participant Redis
+    participant DB as PostgreSQL
+
+    Client->>App: GET /{shortCode}
+    App->>Redis: GET shortCode
+
+    alt Cache Hit
+        Redis-->>App: Original URL
+    else Cache Miss
+        Redis-->>App: Not Found
+        App->>DB: Find URL by shortCode
+        DB-->>App: Original URL
+        App->>Redis: Store URL
+    end
+
+    App-->>Client: 302 Redirect

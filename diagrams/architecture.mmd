@@ -1,0 +1,29 @@
+flowchart TB
+    C["Clients / Browsers"] --> DNS["DNS"]
+    DNS --> LB["Highly Available Load Balancer"]
+
+    subgraph APP["Application Layer"]
+        A1["Stateless App Server 1"]
+        A2["Stateless App Server 2"]
+    end
+
+    LB --> A1
+    LB --> A2
+
+    subgraph CACHE["Caching Layer"]
+        RP[("Redis Primary")]
+        RR[("Redis Replica")]
+    end
+
+    A1 <--> RP
+    A2 <--> RP
+    RP -. "Replication" .-> RR
+
+    subgraph DATA["Persistent Storage"]
+        DBP[("PostgreSQL Primary")]
+        DBS[("PostgreSQL Standby")]
+    end
+
+    A1 --> DBP
+    A2 --> DBP
+    DBP -. "Replication" .-> DBS
